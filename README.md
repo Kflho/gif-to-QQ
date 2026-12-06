@@ -161,6 +161,20 @@ python tests\test_gifkit.py
 
 没装 gifsicle 时，涉及重编码的用例会自动跳过。
 
+## 为什么重编码交给 gifsicle
+
+同一份 `运镜.gif` 缩到 800 宽，三条路线的实测对比：
+
+| 方案 | 体积 | 逐帧平均误差 |
+|---|---|---|
+| Pillow 重采样 + median-cut 调色板 + 帧差优化 | 2.99MB | 1.83 |
+| gifsicle `-O3 --resize-method lanczos3` | 1.23MB | 1.18 |
+| gifsicle 加 `--resize-colors 256` | 1.79MB | 0.87 |
+
+gifsicle 直接沿用原调色板缩放，没有重新量化的噪声，LZW 反而更好压；`--resize-colors` 补中间色后
+误差最低，体积还比 Pillow 小四成。所以重编码交给 gifsicle，帧延时这种它不擅长的按帧控制，
+用字节级改写补上。
+
 ## 许可
 
 本仓库代码随意取用。`gifsicle` 是 GPLv2 的第三方程序，请从上游获取。
