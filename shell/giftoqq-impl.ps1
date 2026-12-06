@@ -168,6 +168,9 @@ if ($MaxWidth -gt 0) { $common += @('--max-width', "$MaxWidth") }
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $reportDir = Join-Path $Project 'data'
+if (-not (Test-Path -LiteralPath $reportDir)) {
+    New-Item -ItemType Directory -Path $reportDir -Force | Out-Null
+}
 $reportFile = Join-Path $reportDir "report_$stamp.json"
 $verifyFile = Join-Path $reportDir "verify_$stamp.json"
 
